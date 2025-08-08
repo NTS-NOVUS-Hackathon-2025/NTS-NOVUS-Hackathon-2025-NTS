@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Management Dashboard</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f1f3f5;
+    }
+    .top-navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #212529;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      z-index: 1100;
+      user-select: none;
+    }
+    .top-navbar .left {
+      display: flex;
+      align-items: center;
+    }
+    .top-navbar .hamburger {
+      width: 25px;
+      height: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .top-navbar .hamburger div {
+      height: 3px;
+      background-color: white;
+      border-radius: 2px;
+    }
+    .top-navbar .title {
+      font-weight: 600;
+      font-size: 1.25rem;
+      margin-left: 1rem;
+    }
+    .top-navbar .logout-btn {
+      cursor: pointer;
+    }
+    .top-navbar .logout-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: #dee2e6;
+      transition: fill 0.3s;
+    }
+    .top-navbar .logout-btn:hover svg {
+      fill: #dc3545;
+    }
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      height: calc(100vh - 60px);
+      width: 250px;
+      background-color: #343a40;
+      color: #adb5bd;
+      display: flex;
+      flex-direction: column;
+      padding-top: 1rem;
+      transition: transform 0.3s ease;
+      z-index: 1050;
+    }
+    .sidebar.collapsed {
+      transform: translateX(-250px);
+    }
+    .sidebar nav {
+      flex-grow: 1;
+    }
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1.5rem;
+      color: #adb5bd;
+      font-size: 1rem;
+      text-decoration: none;
+      border-left: 4px solid transparent;
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #495057;
+      color: white;
+      border-left-color: #0d6efd;
+    }
+    main.content {
+      margin-top: 60px;
+      margin-left: 250px;
+      padding: 2rem 2.5rem;
+      transition: margin-left 0.3s ease;
+      background-color: white;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+    .sidebar.collapsed ~ main.content {
+      margin-left: 0;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    main.content.profile-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5rem 2rem 2rem;
+      min-height: calc(100vh - 60px);
+      text-align: center;
+    }
+    main.content.profile-page h2 {
+      margin-bottom: 3rem;
+      font-size: 2.5rem;
+      color: #212529;
+    }
+    .profile-container {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      flex-wrap: nowrap;
+      max-width: 900px;
+      width: 100%;
+      text-align: left;
+    }
+    .profile-image {
+      flex: 0 0 350px;
+      max-width: 350px;
+      border-radius: 50%;
+      display: block;
+      margin: 0 auto;
+    }
+    .profile-details {
+      flex: 1;
+      font-size: 1.75rem;
+    }
+    .profile-details h5,
+    .profile-details h6 {
+      margin-bottom: 1.25rem;
+    }
+    .profile-details span {
+      color: #6c757d;
+      font-weight: 600;
+    }
+    .dashboard-container {
+      max-width: 900px;
+      margin-top: 1rem;
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      main.content {
+        margin-left: 0;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      main.content.profile-page {
+        padding: 4rem 1rem 2rem;
+      }
+      .profile-container {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.5rem;
+      }
+      .profile-image {
+        max-width: 280px;
+      }
+      .profile-details {
+        font-size: 1.25rem;
+      }
+    }
+
+    /* Modal styling */
+    #reply-modal.modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right:0;
+      bottom:0;
+      background-color: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1200;
+    }
+    #reply-modal .modal {
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: 6px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-navbar">
+    <div class="left">
+      <div class="hamburger" id="hamburger" title="Toggle Menu" tabindex="0" role="button" aria-label="Toggle menu">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <div class="title">Dashboard</div>
+    </div>
+    <div class="logout-btn" id="top-logout" title="Log out" tabindex="0" role="button" aria-label="Log out">
+      <!-- Replace href with your logout URL or function -->
+      <a href="{{  url_for('logout')  }}">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+      </svg>
+      </a>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+    <nav>
+      <a href="#" class="active" id="nav-home" tabindex="0">Home</a>
+      <a href="#" id="nav-incident-frequency" tabindex="0">Incident Frequency</a>
+      <a href="#" id="nav-mental-health" tabindex="0">Mental Health Risk Trends</a>
+      <a href="#" id="nav-alert-history" tabindex="0">Complaint History</a>
+      <a href="#" id="nav-profile" tabindex="0">Profile</a>
+    </nav>
+  </aside>
+
+  <main class="content" id="main-content" tabindex="0" aria-live="polite" aria-atomic="true">
+    <!-- Content will be rendered here -->
+  </main>
+
+  <div id="reply-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="replyModalTitle" aria-describedby="replyModalDesc">
+    <div class="modal">
+      <h4 id="replyModalTitle">Reply to Complaint</h4>
+      <p id="replyModalDesc" style="font-size: 0.9rem; color: #6c757d; margin-bottom: 1rem;">
+        Type your reply below and press Send. You can also attach files.
+      </p>
+      <textarea id="reply-textarea" aria-label="Reply text" style="width:100%; height: 100px; margin-bottom: 1rem;"></textarea>
+      <label for="reply-attachment" style="display:block; margin-bottom:0.75rem; font-weight:600;">Attach files:</label>
+      <input type="file" id="reply-attachment" aria-label="Attachment files" multiple style="margin-bottom: 1rem;" />
+      <button id="send-reply-btn" class="btn btn-primary">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+
+    hamburger.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+    hamburger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        sidebar.classList.toggle('collapsed');
+      }
+    });
+
+    const navHome = document.getElementById('nav-home');
+    const navIncidentFrequency = document.getElementById('nav-incident-frequency');
+    const navMentalHealth = document.getElementById('nav-mental-health');
+    const navAlertHistory = document.getElementById('nav-alert-history');
+    const navProfile = document.getElementById('nav-profile');
+    const topLogout = document.getElementById('top-logout');
+
+    // Sample complaints data
+    const complaints = [
+      {id:1, message: "The classroom is too cold.", date: "2023-07-15 09:45", type: "Environment"},
+      {id:2, message: "Projector is not working.", date: "2023-07-16 14:20", type: "Equipment"},
+      {id:3, message: "Need extra textbooks.", date: "2023-07-17 11:05", type: "Resource"},
+      {id:4, message: "Wi-Fi drops frequently.", date: "2023-07-17 11:00", type: "Network"},
+      {id:5, message: "Restrooms need cleaning.", date: "2023-07-18 08:30", type: "Maintenance"},
+      {id:6, message: "Request for additional seating.", date: "2023-07-19 10:10", type: "Facility"},
+    ];
+
+    // Sample profile data (normally passed from Flask/Jinja)
+    const profileData = {
+      name: "Admin User",
+      email: "admin1@example.com",
+      role: "Administrator"
+    };
+
+    function clearActive() {
+      [navHome, navIncidentFrequency, navMentalHealth, navAlertHistory, navProfile].forEach(el => {
+        el.classList.remove('active');
+      });
+    }
+
+    // Render Home Page
+    function renderHomePage() {
+      clearActive();
+      navHome.classList.add('active');
+      mainContent.className = 'content dashboard-container';
+      mainContent.innerHTML = `
+        <h2>Welcome Manager</h2>
+        <p>Use the menu to navigate through the dashboard.</p>
+      `;
+    }
+
+    // Render Incident Frequency Page with Chart
+    function renderIncidentFrequencyPage() {
+      clearActive();
+      navIncidentFrequency.classList.add('active');
+      mainContent.className = 'content dashboard-container';
+
+      // Prepare data for chart
+      const labels = complaints.map(c => c.date);
+      const data = complaints.map(c => c.id);
+
+      mainContent.innerHTML = `
+        <h2>Incident Frequency</h2>
+        <canvas id="incidentChart" style="max-width: 900px; margin-top: 1rem;"></canvas>
+      `;
+
+      const ctx = document.getElementById('incidentChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Incidents',
+            data: data,
+            borderColor: '#0d6efd',
+            backgroundColor: 'rgba(13, 110, 253, 0.2)',
+            tension: 0.3,
+            fill: true,
+            pointRadius: 5,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true },
+            title: { display: true, text: 'Incident Frequency Over Time' }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } },
+            x: { ticks: { maxRotation: 45, minRotation: 45 } }
+          }
+        }
+      });
+    }
+
+    // Render Mental Health Trends Page with Chart
+    function renderMentalHealthPage() {
+      clearActive();
+      navMentalHealth.classList.add('active');
+      mainContent.className = 'content dashboard-container';
+
+      const mentalHealthLabels = ["January", "February", "March", "April", "May", "June", "July"];
+      const mentalHealthData = [10, 20, 15, 25, 30, 22, 18];
+
+      mainContent.innerHTML = `
+        <h2>Mental Health Risk Trends</h2>
+        <canvas id="mentalHealthChart" style="max-width: 900px; margin-top: 1rem;"></canvas>
+      `;
+
+      const ctx = document.getElementById('mentalHealthChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: mentalHealthLabels,
+          datasets: [{
+            label: 'Risk Level',
+            data: mentalHealthData,
+            backgroundColor: '#0d6efd',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            title: { display: true, text: 'Monthly Mental Health Risk Levels' }
+          },
+          scales: {
+            y: { beginAtZero: true, max: 40, ticks: { stepSize: 5 } }
+          }
+        }
+      });
+    }
+
+    // Render Alert History (Complaints) Page
+    function renderAlertHistoryPage() {
+      clearActive();
+      navAlertHistory.classList.add('active');
+      mainContent.className = 'content dashboard-container';
+      mainContent.innerHTML = `
+        <h2>Complaint History</h2>
+        <table class="table table-striped mt-4" aria-label="Complaints table">
+          <thead>
+            <tr>
+              <th scope="col">Complaint</th>
+              <th scope="col">Date</th>
+              <th scope="col">Type</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+{% for complaint in complaints %}
+<tr>
+  <td>{{ complaint.com_id }}</td>
+  <td>{{ complaint.com_sender }}</td>
+  <td>{{ complaint.com_content | e }}</td>
+  <td class="reply-col">
+    <form method="POST" action="{{ url_for('resolve', complaint_id=complaint.com_id) }}"
+          onsubmit="return confirm('Mark as resolved?');">
+      <button type="submit" class="btn btn-sm btn-outline-success">RESOLVE</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+          </tbody>
+        </table>
+      `;
+      setupReplyButtons();
+    }
+
+    // Render Profile Page
+    function renderProfilePage() {
+      clearActive();
+      navProfile.classList.add('active');
+      mainContent.className = 'content profile-page';
+
+      mainContent.innerHTML = `
+        <h2>My Profile</h2>
+        <div class="profile-container">
+          <img src="https://i.pravatar.cc/350" alt="Profile picture" class="profile-image" />
+          <div class="profile-details">
+            <h5><span>Name:</span> ${escapeHtml(profileData.name)}</h5>
+            <h5><span>Email:</span> ${escapeHtml(profileData.email)}</h5>
+            <h6><span>Role:</span> ${escapeHtml(profileData.role)}</h6>
+          </div>
+        </div>
+      `;
+    }
+
+    // Escape HTML utility to avoid injection
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, function(m) {
+        return ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[m];
+      });
+    }
+
+    // Reply modal logic
+    const replyModal = document.getElementById('reply-modal');
+    const replyTextarea = document.getElementById('reply-textarea');
+    const replyAttachment = document.getElementById('reply-attachment');
+    const sendReplyBtn = document.getElementById('send-reply-btn');
+    let currentReplyId = null;
+
+    function setupReplyButtons() {
+      const buttons = document.querySelectorAll('.reply-btn');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentReplyId = btn.getAttribute('data-id');
+          replyTextarea.value = '';
+          replyAttachment.value = '';
+          replyModal.style.display = 'flex';
+          replyTextarea.focus();
+        });
+      });
+    }
+
+    sendReplyBtn.addEventListener('click', () => {
+      if (!replyTextarea.value.trim()) {
+        alert('Please enter a reply message before sending.');
+        replyTextarea.focus();
+        return;
+      }
+      // Normally you would send this data via AJAX/fetch to your server
+      alert(`Reply sent to complaint ID ${currentReplyId}.\nMessage: ${replyTextarea.value.trim()}`);
+      // Close modal
+      replyModal.style.display = 'none';
+      currentReplyId = null;
+    });
+
+    // Close modal on outside click
+    replyModal.addEventListener('click', e => {
+      if (e.target === replyModal) {
+        replyModal.style.display = 'none';
+        currentReplyId = null;
+      }
+    });
+
+    // Keyboard accessibility for modal close (ESC key)
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && replyModal.style.display === 'flex') {
+        replyModal.style.display = 'none';
+        currentReplyId = null;
+      }
+    });
+
+    // Navigation link event listeners
+    navHome.addEventListener('click', e => {
+      e.preventDefault();
+      renderHomePage();
+    });
+    navIncidentFrequency.addEventListener('click', e => {
+      e.preventDefault();
+      renderIncidentFrequencyPage();
+    });
+    navMentalHealth.addEventListener('click', e => {
+      e.preventDefault();
+      renderMentalHealthPage();
+    });
+    navAlertHistory.addEventListener('click', e => {
+      e.preventDefault();
+      renderAlertHistoryPage();
+    });
+    navProfile.addEventListener('click', e => {
+      e.preventDefault();
+      renderProfilePage();
+    });
+
+    // Initialize
+    renderHomePage();
+  </script>
+
+</body>
+</html>

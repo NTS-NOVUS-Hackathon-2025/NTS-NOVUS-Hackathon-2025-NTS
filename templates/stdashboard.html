@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Dashboard</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f1f3f5;
+    }
+
+    /* Top Navbar */
+    .top-navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #212529;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      z-index: 1100;
+      user-select: none;
+    }
+
+    .top-navbar .left {
+      display: flex;
+      align-items: center;
+    }
+
+    .top-navbar .hamburger {
+      width: 25px;
+      height: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .top-navbar .hamburger div {
+      height: 3px;
+      background-color: white;
+      border-radius: 2px;
+    }
+
+    .top-navbar .title {
+      font-weight: 600;
+      font-size: 1.25rem;
+      margin-left: 1rem;
+    }
+
+    .top-navbar .logout-btn {
+      cursor: pointer;
+    }
+
+    .top-navbar .logout-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: #dee2e6;
+      transition: fill 0.3s;
+    }
+
+    .top-navbar .logout-btn:hover svg {
+      fill: #dc3545;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      height: calc(100vh - 60px);
+      width: 250px;
+      background-color: #343a40;
+      color: #adb5bd;
+      display: flex;
+      flex-direction: column;
+      padding-top: 1rem;
+      transition: transform 0.3s ease;
+      z-index: 1050;
+    }
+
+    .sidebar.collapsed {
+      transform: translateX(-250px);
+    }
+
+    .sidebar nav {
+      flex-grow: 1;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1.5rem;
+      color: #adb5bd;
+      font-size: 1rem;
+      text-decoration: none;
+      border-left: 4px solid transparent;
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #495057;
+      color: white;
+      border-left-color: #0d6efd;
+    }
+
+    /* Main content general */
+    main.content {
+      margin-top: 60px;
+      margin-left: 250px;
+      padding: 2rem 2.5rem;
+      transition: margin-left 0.3s ease;
+      background-color: white;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
+    .sidebar.collapsed ~ main.content {
+      margin-left: 0;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+
+    /* Profile page: horizontally centered, moved down */
+    main.content.profile-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5rem 2rem 2rem;
+      min-height: calc(100vh - 60px);
+      text-align: center;
+    }
+
+    main.content.profile-page h2 {
+      margin-bottom: 3rem;
+      font-size: 2.5rem;
+      color: #212529;
+    }
+
+    .profile-container {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      flex-wrap: nowrap;
+      max-width: 900px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .profile-image {
+      flex: 0 0 350px;
+      max-width: 350px;
+      border-radius: 50%;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .profile-details {
+      flex: 1;
+      font-size: 1.75rem;
+    }
+
+    .profile-details h5,
+    .profile-details h6 {
+      margin-bottom: 1.25rem;
+    }
+
+    .profile-details span {
+      color: #6c757d;
+      font-weight: 600;
+    }
+
+    /* Complaint box styling */
+    .complaint-box {
+      flex: 1 1 420px;
+      max-width: 600px;
+      background: #e9ecef;
+      border-radius: 8px;
+      padding: 2rem 2.25rem;
+      box-shadow: 0 0 10px rgb(0 0 0 / 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: 380px;
+    }
+
+    .complaint-box h3 {
+      margin-bottom: 1.5rem;
+      color: #212529;
+      font-weight: 600;
+      font-size: 1.5rem;
+    }
+
+    /* Radio group styling */
+    .complaint-type-group {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .complaint-type-group label {
+      cursor: pointer;
+      user-select: none;
+      font-size: 1rem;
+      color: #212529;
+      display: flex;
+      align-items: center;
+      
+      border-radius: 6px;
+      transition: background-color 0.2s;
+    }
+
+    .complaint-type-group label:hover {
+      background-color: #d4d8dd;
+    }
+
+    .complaint-type-group input[type="radio"] {
+      width: 40px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #0d6efd;
+      justify-content: start;
+      display: flex;
+    }
+
+    .complaint-textarea {
+      width: 100%;
+      height: 140px;
+      padding: 0.8rem;
+      font-size: 1.15rem;
+      border-radius: 6px;
+      border: 1.5px solid #adb5bd;
+      resize: vertical;
+      font-family: inherit;
+      margin-bottom: 1.8rem;
+      box-sizing: border-box;
+    }
+
+    .send-btn {
+      width: 100%;
+      padding: 0.85rem 0;
+      font-size: 1.3rem;
+      background-color: #0d6efd;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .send-btn:hover {
+      background-color: #0a58ca;
+    }
+
+    /* Table styling */
+    .dashboard-table {
+      flex: 1 1 480px;
+      border-collapse: collapse;
+      width: 100%;
+      border: 1px solid #adb5bd;
+      box-shadow: 0 0 10px rgb(0 0 0 / 0.1);
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 380px;
+      table-layout: fixed;
+    }
+
+    .dashboard-table th, 
+    .dashboard-table td {
+      border: 1px solid #adb5bd;
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 1.15rem;
+      word-wrap: break-word;
+    }
+
+    .dashboard-table th {
+      background-color: #0d6efd;
+      color: white;
+      font-weight: 600;
+    }
+
+    /* Container for complaint box and table side by side */
+    .dashboard-container {
+      display: flex;
+      gap: 2.5rem;
+      max-width: 1100px;
+      margin-top: 2.5rem;
+      margin-left: auto; /* push container to right */
+      align-items: stretch; /* equal height */
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      main.content {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+      main.content.profile-page {
+        padding: 5rem 1rem 2rem;
+      }
+      .profile-container {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.5rem;
+      }
+      .profile-image {
+        max-width: 280px;
+      }
+      .profile-details {
+        font-size: 1.25rem;
+      }
+      .complaint-box {
+        max-width: 100%;
+        margin: 0 auto;
+        min-height: auto;
+      }
+      .dashboard-container {
+        flex-direction: column;
+        margin-left: 0;
+        gap: 1.8rem;
+      }
+      .dashboard-table {
+        max-width: 100%;
+        width: 100%;
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 768px) {
+      main.content {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="top-navbar">
+    <div class="left">
+      <div class="hamburger" id="hamburger" title="Toggle Menu">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <div class="title">Dashboard</div>
+    </div>
+    <div class="logout-btn" id="top-logout" title="Log out" tabindex="0" role="button" aria-label="Log out">
+      <a href=" {{ url_for('logout')  }}">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+      </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+    <nav>
+      <a href="#" class="active" id="nav-home" tabindex="0">Home</a>
+      <a href="#" id="nav-profile" tabindex="0">Profile</a>
+      <a href="{{  url_for('logout')  }}" id="nav-logout" tabindex="0">Log out</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="content" id="main-content">
+    <h2>Welcome to your dashboard!</h2>
+    <p>Use the navigation menu to explore your profile and settings.</p>
+
+    <div class="dashboard-container" role="region" aria-label="Complaint submission and received complaints">
+      <section class="complaint-box" aria-labelledby="complaint-title">
+        <h3 id="complaint-title">Submit a Complaint</h3>
+        <form id="complaint-form" method="POST">
+          <div class="complaint-type-group" role="radiogroup" aria-label="Complaint Type">
+            <label>
+              <input type="radio" name="complaintType" value="Violence & Bullying" required />
+              Violence & Bullying                         
+            </label>
+            <label>
+              <input type="radio" name="complaintType" value="Mental Health Crisis" />
+              Mental Health Crisis                                    
+            </label>
+            <label>
+              <input type="radio" name="complaintType" value="General" />
+              General                                              
+            </label>
+          </div>
+            <div id="recipient-container" style="display: none;">
+            <label for="recipient">Recipient:</label>
+            <input type="text" id="recipient" name="recipient" placeholder="Only for teachers" />
+          </div>
+          <textarea
+            class="complaint-textarea"
+            name="complaintText"
+            placeholder="Write your complaint here..."
+            required
+            aria-describedby="complaint-desc"
+          ></textarea>
+          <button type="submit" class="send-btn">Submit</button>
+        </form>
+      </section>
+    </div>
+  </main>
+  <script>
+
+      document.addEventListener('DOMContentLoaded', function() {
+    const complaintTypeRadios = document.querySelectorAll('input[name="complaintType"]');
+    const recipientContainer = document.getElementById('recipient-container');
+
+    complaintTypeRadios.forEach(radio => {
+      radio.addEventListener('change', function() {
+        if (this.value === 'Violence & Bullying' && this.checked) {
+          recipientContainer.style.display = 'block';
+        } else {
+          recipientContainer.style.display = 'none';
+        }
+      });
+    });
+  });
+    // Sidebar toggle
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+
+    hamburger.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+
+    // Navigation links active state and content change (simulate pages)
+    const navHome = document.getElementById('nav-home');
+    const navProfile = document.getElementById('nav-profile');
+    const navLogoutSidebar = document.getElementById('nav-logout');
+    const topLogout = document.getElementById('top-logout');
+
+    navHome.addEventListener('click', e => {
+      e.preventDefault();
+      navHome.classList.add('active');
+      navProfile.classList.remove('active');
+      mainContent.classList.remove('profile-page');
+      mainContent.innerHTML = `
+        <h2>Welcome to your dashboard!</h2>
+        <p>Use the navigation menu to explore your profile and settings.</p>
+
+        <div class="dashboard-container" role="region" aria-label="Complaint submission and received complaints">
+          <section class="complaint-box" aria-labelledby="complaint-title">
+            <h3 id="complaint-title">Submit a Complaint</h3>
+         <div class="complaint-type-group" role="radiogroup" aria-label="Complaint Type">
+            <label>
+              <input type="radio" name="complaintType" value="Violence & Bullying" required />
+              Violence & Bullying                         
+            </label>
+            <label>
+              <input type="radio" name="complaintType" value="Mental Health Crisis" />
+              Mental Health Crisis                                    
+            </label>
+            <label>
+              <input type="radio" name="complaintType" value="General" />
+              General                                              
+            </label>
+          </div>
+            <div id="recipient-container" style="display: none;">
+            <label for="recipient">Recipient:</label>
+            <input type="text" id="recipient" name="recipient" placeholder="Only for teachers" />
+          </div>
+              <textarea class="complaint-textarea" name="complaintText" placeholder="Write your complaint here..." required></textarea>
+              <button type="submit" class="send-btn">Send</button>
+            </form>
+          </section>
+
+      `;
+
+      attachComplaintFormHandler();
+    });
+
+    navProfile.addEventListener('click', e => {
+      e.preventDefault();
+      navProfile.classList.add('active');
+      navHome.classList.remove('active');
+      mainContent.classList.add('profile-page');
+      mainContent.innerHTML = `
+        <h2>Profile</h2>
+        <div class="profile-container">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png"
+            alt="Profile picture"
+            class="profile-image"
+          />
+          <div class="profile-details">
+            <h5>Name: <span>{{  st_name  }}</h5>
+            <h5>Phone Number: <span>+1 234 567 890</span></h5>
+            <h6>Institution: <span>Example University</span></h6>
+          </div>
+        </div>
+      `;
+    });
+
+
+  </script>
+  <script src="//code.tidio.co/maeji5o6kfea7bj1rezb1dzt6mgqjy6q.js" async></script>
+
+</body>
+</html>

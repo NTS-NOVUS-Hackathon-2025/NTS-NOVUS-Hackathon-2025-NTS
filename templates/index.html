@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>School Website</title>
+  <!-- Bootstrap CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Coiny&display=swap" rel="stylesheet">
+  <style>
+.coiny-regular {
+  font-family: "Coiny", system-ui;
+  font-weight: 400;
+  font-style:normal;
+
+}
+
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      scroll-behavior: smooth;
+      overflow-y: scroll;
+    }
+
+    body::-webkit-scrollbar{display: none;}
+
+    nav.navbar-top {
+      position: sticky;
+      top: 0;
+      height: 60px;
+      scroll-snap-align: start;
+      z-index: 1030;
+      background-color: black !important;
+    }
+
+    .navbar-logo {
+      font-weight: bold;
+      font-size: 1.75rem;
+      color: white;
+    }
+
+    .navbar-logo img {
+      border-radius: 5px;
+    }
+
+
+    section {
+      height: 100vh;
+      scroll-snap-align: start;
+      position: relative;
+    }
+
+    #schoolCarousel {
+      height: 100%;
+    }
+    #schoolCarousel .carousel-item {
+      height: 100%;
+    }
+    #schoolCarousel .carousel-item img {
+      object-fit: cover;
+      height: 100%;
+      width: 100vw;
+    }
+    .carousel-caption {
+      background-color: rgba(0, 0, 0, 0.5);
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      bottom: 20%;
+    }
+
+    #aboutSection {
+      background: url('https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      border-top: 50px #000 solid;
+    }
+
+    #aboutSection .content {
+      background-color: rgba(0, 0, 0, 0.5);
+      padding: 2rem;
+      border-radius: 0.75rem;
+      max-width: 700px;
+      font-size: 1.25rem;
+      line-height: 1.6;
+    }
+
+    nav.navbar-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: black !important;
+      color: white;
+      height: 60px;
+      display: flex;
+      padding: 0 1rem;
+      font-size: 1rem;
+      z-index: 1030;
+      box-shadow: 0 -2px 5px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    nav{color: #fff}
+
+  </style>
+</head>
+<body>
+  <!-- Top Navbar (sticky) -->
+  <nav class="navbar navbar-expand-lg bg-body-tertiary" style="position: sticky; top: 0; z-index: 999;">
+  <div class="container-fluid">
+    <img src="{{ url_for('static', filename='images/SafeNest.png') }}" width="150px">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link active" aria-current="page" href="">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#aboutSection">About Us</a>
+        </li>
+        <li class="nav-item dropdown" style="position: absolute; right: 5%;">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Sign In
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('stlogin')  }}">Student Login</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{{ url_for('tclogin')  }}">Teacher Login</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{{ url_for('adlogin')  }}">Management Login</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+  <section>
+    <div
+      id="schoolCarousel"
+      class="carousel slide h-100"
+      data-bs-ride="carousel"
+      data-bs-interval="4000"
+    >
+      <div class="carousel-inner h-100">
+        <div class="carousel-item active h-100">
+          <img
+            src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1920&q=80"
+            class="d-block w-100 h-100"
+            alt="Slide 1"
+          />
+          <div class="carousel-caption d-none d-md-block">
+            <h5>Welcome to SafeNest</h5>
+            <p>Excellence in Student Support.</p>
+          </div>
+        </div>
+        <div class="carousel-item h-100">
+          <img
+            src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80"
+            class="d-block w-100 h-100"
+            alt="Slide 2"
+          />
+          <div class="carousel-caption d-none d-md-block">
+            <h5>Empowering the connection between student and teacher</h5>
+            <p>Easy complaint system</p>
+          </div>
+        </div>
+        <!-- Updated Community & Growth Slide -->
+        <div class="carousel-item h-100">
+          <img
+            src="https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=1920&q=80"
+            class="d-block w-100 h-100"
+            alt="Slide 3"
+          />
+          <div class="carousel-caption d-none d-md-block">
+            <h5>Community & Growth</h5>
+            <p>Building Strong Connections Together.</p>
+          </div>
+        </div>
+        <div class="carousel-item h-100">
+          <img
+            src="https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1920&q=80"
+            class="d-block w-100 h-100"
+            alt="Slide 4"
+          />
+          <div class="carousel-caption d-none d-md-block">
+            <h5>Academic Excellence</h5>
+            <p>Dedicated to Student Success.</p>
+          </div>
+        </div>
+        <div class="carousel-item h-100">
+          <img
+            src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80"
+            class="d-block w-100 h-100"
+            alt="Slide 5"
+          />
+          <div class="carousel-caption d-none d-md-block">
+            <h5>Start studded development team</h5>
+            <p>Join Our Diverse Community.</p>
+          </div>
+        </div>
+      </div>
+      <button
+        class="carousel-control-prev"
+        type="button"
+        data-bs-target="#schoolCarousel"
+        data-bs-slide="prev"
+      >
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button
+        class="carousel-control-next"
+        type="button"
+        data-bs-target="#schoolCarousel"
+        data-bs-slide="next"
+      >
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="aboutSection">
+    <div class="content">
+      <h1 class="coiny-regular">About SafeNest</h1>
+      <p>
+        SafeNest is committed to fostering an environment of excellence. We aim to improve the mental health and connections of student-teacheer relationships worldwide. 
+      </p>
+    </div>
+  </section>
+
+  <!-- Bottom fixed navbar -->
+  <nav class="navbar navbar-bottom">
+    <div class="container-fluid" style="text-align: center; display: flex; justify-content: center;">
+      Contact us: 📞 (123) 456-7890 | 📧 info@yourschool.edu | 📍 123 School St, City
+    </div>
+  </nav>
+
+  <!-- Bootstrap JS Bundle -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+  ></script>
+</body>
+</html>
